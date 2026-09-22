@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Rust / C++ / native build outputs
+target/
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.a
+*.lib
+
+# Logs and caches
+logs/
+*.log
+coverage/
+
+# IDE/editor
+.vscode/
+.idea/
+.DS_Store
+
+# Local data/artifacts
+checkpoints/
+*.sqlite3
+*.db
+
+# Generated artifacts
+*.egg-info/
+__pypackages__/

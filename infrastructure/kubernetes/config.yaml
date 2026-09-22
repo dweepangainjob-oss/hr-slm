@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hrslm-config
+  namespace: hrslm
+data:
+  MODEL_PROVIDER: ollama
+  MODEL_NAME: qwen2.5:7b-instruct
+  INFERENCE_BACKEND: ollama
+  LOG_FORMAT: json
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hrslm-secrets
+  namespace: hrslm
+type: Opaque
+stringData:
+  DATABASE_URL: replace-with-secret-manager-reference
+  JWT_SECRET: replace-with-oidc-or-secret-manager-reference
+  OLLAMA_BASE_URL: http://ollama:11434

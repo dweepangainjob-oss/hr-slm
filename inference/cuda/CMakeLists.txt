@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(hrslm_cuda LANGUAGES CXX CUDA)
+set(CMAKE_CUDA_STANDARD 17)
+add_library(hrslm_cuda STATIC kernels.cu)
+set_target_properties(hrslm_cuda PROPERTIES CUDA_SEPARABLE_COMPILATION ON)

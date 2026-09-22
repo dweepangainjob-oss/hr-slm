@@ -1,0 +1,2 @@
+# Development orchestrator uses only the Python standard library and packages/pycore.
+# Optional production dependencies should be pinned per deployment environment.

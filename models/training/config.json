@@ -1,0 +1,33 @@
+{
+  "teacher": {
+    "provider": "ollama",
+    "model": "qwen2.5:7b-instruct",
+    "temperature": 0.2,
+    "format": "json"
+  },
+  "student": {
+    "architecture": "models/architecture/config.json",
+    "base_checkpoint": "models/checkpoints/base/model.pt",
+    "output_root": "models/checkpoints"
+  },
+  "data": {
+    "inbox": "models/datasets/inbox",
+    "validated": "models/datasets/validated",
+    "approved": "models/datasets/approved",
+    "archive": "models/datasets/archive",
+    "max_sample_chars": 12000,
+    "require_human_approval": true
+  },
+  "continual_learning": {
+    "enabled": true,
+    "minimum_new_samples": 128,
+    "max_new_samples_per_run": 10000,
+    "replay_ratio": 0.2,
+    "validation_split": 0.1,
+    "max_epochs": 1,
+    "learning_rate": 0.0001,
+    "gradient_accumulation_steps": 8,
+    "max_checkpoints": 3,
+    "promotion_metric": "validation_loss"
+  }
+}

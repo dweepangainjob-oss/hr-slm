@@ -1,0 +1,12 @@
+{
+  "model_type": "hr_slm_decoder",
+  "vocab_size": 32000,
+  "hidden_size": 512,
+  "num_layers": 8,
+  "num_attention_heads": 8,
+  "num_kv_heads": 4,
+  "intermediate_size": 1408,
+  "max_sequence_length": 4096,
+  "rope_theta": 10000.0,
+  "tie_word_embeddings": true
+}

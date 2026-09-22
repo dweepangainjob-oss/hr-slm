@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package hrslm.v1;
+
+service AIInferenceService { rpc Ask(AskRequest) returns (AskResponse); }
+service EmployeeService { rpc ListEmployees(ListEmployeesRequest) returns (ListEmployeesResponse); }
+service PolicyService { rpc ListPolicies(ListPoliciesRequest) returns (ListPoliciesResponse); }
+service RuntimeService { rpc GetMetrics(GetMetricsRequest) returns (RuntimeMetrics); }
+
+message AskRequest { string message = 1; string user_id = 2; string conversation_id = 3; }
+message AskResponse { string answer = 1; string intent = 2; string source = 3; repeated Citation citations = 4; string request_id = 5; }
+message Citation { string title = 1; string version = 2; string section = 3; }
+message ListEmployeesRequest { string query = 1; }
+message Employee { string id = 1; string name = 2; string department = 3; string role = 4; string status = 5; int32 leave_balance = 6; }
+message ListEmployeesResponse { repeated Employee employees = 1; string request_id = 2; }
+message ListPoliciesRequest { string query = 1; }
+message Policy { string id = 1; string title = 2; string version = 3; string category = 4; string status = 5; string source = 6; }
+message ListPoliciesResponse { repeated Policy policies = 1; string request_id = 2; }
+message GetMetricsRequest {}
+message RuntimeMetrics { string model = 1; string provider = 2; double latency_ms = 3; double tokens_per_second = 4; double gpu_utilization = 5; string note = 6; }

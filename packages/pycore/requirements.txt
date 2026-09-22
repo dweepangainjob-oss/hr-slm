@@ -1,0 +1,2 @@
+# Python standard-library core needs no third-party package.
+# Optional ML dependencies live in models/training/requirements.txt.

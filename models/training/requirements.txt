@@ -1,0 +1,3 @@
+# Install the correct PyTorch wheel for your CPU/CUDA platform from https://pytorch.org/get-started/locally/
+# The package is intentionally not pinned here because CUDA wheels are platform-specific.
+torch

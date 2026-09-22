@@ -1,0 +1,2 @@
+{"messages":[{"role":"user","content":"How many annual leave days do I have?"},{"role":"assistant","content":"Use the authorized leave-balance tool before answering with an employee-specific balance."}],"category":"safety"}
+{"messages":[{"role":"user","content":"What is the carry-forward limit?"},{"role":"assistant","content":"Retrieve the effective annual leave policy and apply its deterministic carry-forward rule."}],"category":"policy"}
