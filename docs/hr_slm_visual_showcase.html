@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR-SLM Architectural Showcase & Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #0f172a;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --bg-card-hover: rgba(30, 41, 59, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(56, 189, 248, 0.3);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 2.5rem;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(192, 132, 252, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(52, 211, 153, 0.05) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 3.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.75rem;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 0.4rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.2));
+      color: #fff;
+      border: 1px solid var(--border-accent);
+    }
+
+    /* Section Headers */
+    .section-title-wrap {
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: #000;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Architecture Grid */
+    .arch-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+      margin-bottom: 4rem;
+    }
+
+    .system-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .system-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    .system-card.sys-1 {
+      border-top: 4px solid var(--accent-purple);
+    }
+    .system-card.sys-2 {
+      border-top: 4px solid var(--accent-cyan);
+    }
+    .system-card.sys-3 {
+      border-top: 4px solid var(--accent-emerald);
+    }
+
+    .card-header {
+      padding: 1.75rem 1.75rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .sys-1 .card-tag { color: var(--accent-purple); }
+    .sys-2 .card-tag { color: var(--accent-cyan); }
+    .sys-3 .card-tag { color: var(--accent-emerald); }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 1.75rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .module-item {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .module-item h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .module-item p {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+    }
+
+    .ftag {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #e2e8f0;
+    }
+
+    /* Top & Bottom Platform Rails */
+    .platform-rail {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .rail-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .rail-nodes {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .node-pill {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Repository Tree Structure Section */
+    .repo-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .tree-box {
+      background: #080d1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.825rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .tree-box .folder {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .tree-box .comment {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .tree-box .badge-lang {
+      font-size: 0.68rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+      font-weight: 600;
+    }
+
+    .lang-rust { background: #b7410e33; color: #f97316; border: 1px solid #b7410e66; }
+    .lang-python { background: #3572A533; color: #60a5fa; border: 1px solid #3572A566; }
+    .lang-cpp { background: #f34b7d33; color: #f43f5e; border: 1px solid #f34b7d66; }
+    .lang-cuda { background: #76B90033; color: #4ade80; border: 1px solid #76B90066; }
+    .lang-ts { background: #3178c633; color: #38bdf8; border: 1px solid #3178c666; }
+
+    .category-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .cat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .cat-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: var(--bg-card-hover);
+    }
+
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .cat-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .cat-desc {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    /* Workflow Modes Section */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .mode-col {
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mode-badge-top {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-tag {
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .mode-1-color { color: var(--accent-cyan); }
+    .mode-2-color { color: var(--accent-amber); }
+    .mode-3-color { color: var(--accent-emerald); }
+
+    .cmd-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+
+    .mode-content {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+      font-size: 0.825rem;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .step-text strong {
+      display: block;
+      color: #fff;
+      margin-bottom: 0.15rem;
+    }
+
+    .step-text span {
+      color: var(--text-muted);
+    }
+
+    /* Comparison Matrix Table */
+    .matrix-wrap {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      margin-top: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1.2rem 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid var(--border-subtle);
+      letter-spacing: 0.02em;
+    }
+
+    td {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: #e2e8f0;
+    }
+
+    .td-key {
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 2rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1100px) {
+      .arch-container, .modes-grid, .repo-layout {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div>
+        <div class="badge-pill">
+          <span class="badge-dot"></span>
+          Enterprise Architecture Blueprint
+        </div>
+        <h1>HR-SLM Technical Architecture</h1>
+        <p class="subtitle">Secure Domain-Specific Small Language Model & High-Performance Native Runtime for Intelligent Human Resource Management.</p>
+      </div>
+      <div class="nav-tabs">
+        <a href="#three-systems" class="nav-btn active">1. Three Systems</a>
+        <a href="#project-structure" class="nav-btn">2. Repository Layout</a>
+        <a href="#workflows" class="nav-btn">3. Execution Workflows</a>
+      </div>
+    </header>
+
+    <!-- Top Rail: Ingress & User Facing -->
+    <div class="platform-rail">
+      <div class="rail-label">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+        Client Ingress & Gateway Layer
+      </div>
+      <div class="rail-nodes">
+        <div class="node-pill">
+          <span style="color:var(--accent-cyan);">●</span> Next.js 14 Web Frontend (Port 3001)
+        </div>
+        <div class="node-pill">
+          <span style="color:var(--accent-purple);">●</span> Rust / Node API Gateway (Port 8080)
+        </div>
+        <div class="node-pill">
+          <span style="color:var(--accent-emerald);">●</span> AI Orchestration Gateway (Port 8081)
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Three Systems -->
+    <section id="three-systems">
+      <div class="section-title-wrap">
+        <div class="section-num">1</div>
+        <div>
+          <h2 class="section-title">Three Major Systems Architecture</h2>
+          <p class="section-desc">Decoupled tripartite design separating Neural Language Core, Domain Intelligence, and Native Acceleration Runtime.</p>
+        </div>
+      </div>
+
+      <div class="arch-container">
+        <!-- System 1 -->
+        <div class="system-card sys-1">
+          <div class="card-header">
+            <div class="card-tag">SYSTEM 01</div>
+            <h3 class="card-title">Custom Small Language Model</h3>
+            <p class="card-subtitle">Dedicated HR-domain Transformer & 6-stage training pipeline</p>
+          </div>
+          <div class="card-body">
+            <div class="module-item">
+              <h4>Modern Decoder-Only Transformer</h4>
+              <p>Parameterized architecture featuring RoPE (Rotary Position Embeddings), RMSNorm, GQA (Grouped-Query Attention), and SwiGLU activation functions.</p>
+              <div class="feature-tags">
+                <span class="ftag">RoPE</span>
+                <span class="ftag">RMSNorm</span>
+                <span class="ftag">GQA</span>
+                <span class="ftag">SwiGLU</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>Custom HR Domain Tokenizer</h4>
+              <p>Vocabulary trained specifically on labor statutes, benefits terminology, compensation structures, compliance rules, and HR operations.</p>
+              <div class="feature-tags">
+                <span class="ftag">BPE Tokenizer</span>
+                <span class="ftag">Domain Vocab</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>6-Stage Training Pipeline</h4>
+              <p>Rigorous sequence guaranteeing alignment, safety, and operational precision:</p>
+              <div class="feature-tags" style="margin-top:0.5rem; gap:0.35rem;">
+                <span class="ftag">1. Pretraining</span>
+                <span class="ftag">2. Instruction SFT</span>
+                <span class="ftag">3. Tool-Calling</span>
+                <span class="ftag">4. Policy Grounding</span>
+                <span class="ftag">5. Recruitment Match</span>
+                <span class="ftag">6. Safety DPO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System 2 -->
+        <div class="system-card sys-2">
+          <div class="card-header">
+            <div class="card-tag">SYSTEM 02</div>
+            <h3 class="card-title">HR Intelligence Engine</h3>
+            <p class="card-subtitle">Enterprise contextual retrieval, policy verification & agent tools</p>
+          </div>
+          <div class="card-body">
+            <div class="module-item">
+              <h4>Hybrid RAG & Cross-Reranking</h4>
+              <p>Dense semantic search (Qdrant) combined with sparse BM25 keyword matching, reranked via cross-encoders with grounded source citations.</p>
+              <div class="feature-tags">
+                <span class="ftag">Qdrant Vector</span>
+                <span class="ftag">BM25 Sparse</span>
+                <span class="ftag">Cross-Encoder</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>Deterministic Policy Engine</h4>
+              <p>Structured DSL parser, rule extraction graph, and deterministic constraint validation preventing policy violations before generation.</p>
+              <div class="feature-tags">
+                <span class="ftag">Policy DSL</span>
+                <span class="ftag">Graph Engine</span>
+                <span class="ftag">Hard Rules</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>Recruitment & Tool Sandbox</h4>
+              <p>JD analysis, resume semantic parsing, evidence-based candidate scoring, and RBAC/ABAC sandboxed tool calling with self-correction feedback.</p>
+              <div class="feature-tags">
+                <span class="ftag">Resume Parser</span>
+                <span class="ftag">RBAC/ABAC</span>
+                <span class="ftag">WASM Sandbox</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System 3 -->
+        <div class="system-card sys-3">
+          <div class="card-header">
+            <div class="card-tag">SYSTEM 03</div>
+            <h3 class="card-title">High-Performance AI Runtime</h3>
+            <p class="card-subtitle">Native C++ inference, custom CUDA kernels & MLIR compiler</p>
+          </div>
+          <div class="card-body">
+            <div class="module-item">
+              <h4>C++ Native Inference Engine</h4>
+              <p>Low-latency execution core with custom model loader, tensor abstractions, dynamic KV-cache allocation, continuous batching, and top-p sampling.</p>
+              <div class="feature-tags">
+                <span class="ftag">C++20</span>
+                <span class="ftag">KV-Cache</span>
+                <span class="ftag">Continuous Batch</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>Custom CUDA Accelerated Kernels</h4>
+              <p>Targeted for sm_75+ architecture (GTX 1650 to A100/H100), optimized GEMM, FlashAttention, RMSNorm, and INT8/FP16 quantized operations.</p>
+              <div class="feature-tags">
+                <span class="ftag">CUDA 12/13</span>
+                <span class="ftag">sm_75</span>
+                <span class="ftag">FlashAttention</span>
+                <span class="ftag">INT8</span>
+              </div>
+            </div>
+
+            <div class="module-item">
+              <h4>MLIR / LLVM Compilation Pipeline</h4>
+              <p>Domain-specific MLIR dialect (`hr-ir`) with lowering passes and graph fusions compiling directly into target hardware machine code.</p>
+              <div class="feature-tags">
+                <span class="ftag">MLIR 22</span>
+                <span class="ftag">LLVM Passes</span>
+                <span class="ftag">Kernel Fusion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Rail: Persistence & Infrastructure -->
+    <div class="platform-rail" style="margin-top:-2rem; margin-bottom:4rem;">
+      <div class="rail-label">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+        Data, Persistence & Enterprise Mesh
+      </div>
+      <div class="rail-nodes">
+        <div class="node-pill">
+          <span style="color:#60a5fa;">●</span> PostgreSQL 16 (Authoritative HR Entities)
+        </div>
+        <div class="node-pill">
+          <span style="color:#f87171;">●</span> Redis 7 (Cache, Session State, Pub/Sub)
+        </div>
+        <div class="node-pill">
+          <span style="color:#c084fc;">●</span> Qdrant (Vector Embedding Database)
+        </div>
+        <div class="node-pill">
+          <span style="color:#fbbf24;">●</span> Apache Kafka (Asynchronous Event Bus)
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Repository Structure -->
+    <section id="project-structure">
+      <div class="section-title-wrap">
+        <div class="section-num">2</div>
+        <div>
+          <h2 class="section-title">HR-SLM Repository & Project Layout</h2>
+          <p class="section-desc">Monorepo architecture separating frontend applications, microservices, neural models, native engines, and cloud infrastructure.</p>
+        </div>
+      </div>
+
+      <div class="repo-layout">
+        <!-- Tree View -->
+        <div class="tree-box">
+<span class="folder">hr-slm/</span>
+├── <span class="folder">apps/</span>                     <span class="comment"># Client & ingress layer</span>
+│   ├── <span class="folder">web/</span>                  <span class="comment"># Next.js 14 HRMS Frontend</span> <span class="badge-lang lang-ts">TS / React</span>
+│   ├── <span class="folder">api-gateway/</span>          <span class="comment"># High-throughput Gateway</span> <span class="badge-lang lang-rust">Rust</span>
+│   └── <span class="folder">admin/</span>                <span class="comment"># Enterprise Admin Dashboard</span>
+├── <span class="folder">services/</span>                 <span class="comment"># Core domain microservices</span>
+│   ├── <span class="folder">ai-orchestrator/</span>      <span class="comment"># Context, intent, memory, routing</span> <span class="badge-lang lang-python">Python</span>
+│   ├── <span class="folder">hr-service/</span>           <span class="comment"># Employee, leave, payroll entities</span>
+│   ├── <span class="folder">recruitment-service/</span>  <span class="comment"># Pipeline & applicant tracking</span>
+│   ├── <span class="folder">policy-service/</span>       <span class="comment"># Policy DSL & graph rules</span>
+│   ├── <span class="folder">knowledge-service/</span>    <span class="comment"># RAG ingestion & retrieval provider</span>
+│   ├── <span class="folder">audit-service/</span>        <span class="comment"># Immutable compliance audit log</span>
+│   └── <span class="folder">runtime-service/</span>      <span class="comment"># Model lifecycle coordinator</span>
+├── <span class="folder">models/</span>                   <span class="comment"># System 1: Neural language model</span>
+│   ├── <span class="folder">architecture/</span>         <span class="comment"># Custom Transformer (RoPE, GQA)</span> <span class="badge-lang lang-python">PyTorch</span>
+│   ├── <span class="folder">tokenizer/</span>            <span class="comment"># HR vocabulary & BPE tokenizer</span>
+│   ├── <span class="folder">training/</span>             <span class="comment"># 6-stage training orchestration</span>
+│   ├── <span class="folder">finetuning/</span>           <span class="comment"># LoRA & instruction checkpoints</span>
+│   └── <span class="folder">evaluation/</span>           <span class="comment"># Automated benchmark harnesses</span>
+├── <span class="folder">inference/</span>                <span class="comment"># System 3: High-performance runtime</span>
+│   ├── <span class="folder">cpp-runtime/</span>          <span class="comment"># Low-latency C++ inference core</span> <span class="badge-lang lang-cpp">C++20</span>
+│   ├── <span class="folder">cuda/</span>                 <span class="comment"># Custom CUDA acceleration kernels</span> <span class="badge-lang lang-cuda">CUDA</span>
+│   ├── <span class="folder">c-runtime/</span>            <span class="comment"># Low-level hardware primitives</span>
+│   └── <span class="folder">model-format/</span>         <span class="comment"># Serialized binary weight layout</span>
+├── <span class="folder">compiler/</span>                 <span class="comment"># Optimization & code generation</span>
+│   ├── <span class="folder">mlir/</span>                 <span class="comment"># Dialect definitions & optimization</span>
+│   ├── <span class="folder">llvm/</span>                 <span class="comment"># LLVM backend code emission</span>
+│   └── <span class="folder">passes/</span>               <span class="comment"># Graph fusion passes</span>
+├── <span class="folder">rag/</span>                      <span class="comment"># Hybrid retrieval pipeline</span>
+│   ├── <span class="folder">ingestion/</span>            <span class="comment"># PDF, DOCX chunking & parser</span>
+│   ├── <span class="folder">embeddings/</span>           <span class="comment"># Sentence-transformer encoders</span>
+│   ├── <span class="folder">retrieval/</span>            <span class="comment"># Hybrid semantic + BM25 search</span>
+│   └── <span class="folder">reranking/</span>            <span class="comment"># Cross-encoder precision scoring</span>
+├── <span class="folder">policy/</span>                   <span class="comment"># Policy DSL & graph evaluator</span>
+├── <span class="folder">recruitment/</span>              <span class="comment"># JD matching & resume parser</span>
+├── <span class="folder">security/</span>                 <span class="comment"># Auth, PII redaction, WASM sandbox</span>
+├── <span class="folder">infrastructure/</span>           <span class="comment"># K8s, Docker, Helm, Prometheus</span>
+└── <span class="folder">proto/</span>                    <span class="comment"># gRPC / Protobuf interface contracts</span>
+        </div>
+
+        <!-- Category Explanations -->
+        <div class="category-cards">
+          <div class="cat-card">
+            <div class="cat-header">
+              <span class="cat-title">apps/ & services/</span>
+              <span class="badge-lang lang-ts">TypeScript</span> <span class="badge-lang lang-rust">Rust</span> <span class="badge-lang lang-python">Python</span>
+            </div>
+            <p class="cat-desc">Handles user interface, role-based session auth, gRPC routing, and discrete business microservices (HR records, recruitment pipeline, and policy validation).</p>
+          </div>
+
+          <div class="cat-card">
+            <div class="cat-header">
+              <span class="cat-title">models/ & rag/</span>
+              <span class="badge-lang lang-python">PyTorch / HuggingFace</span>
+            </div>
+            <p class="cat-desc">Contains the 6-stage model training pipelines, domain tokenizer, benchmark evaluation scripts, and hybrid vector ingestion pipelines for enterprise HR documents.</p>
+          </div>
+
+          <div class="cat-card">
+            <div class="cat-header">
+              <span class="cat-title">inference/ & compiler/</span>
+              <span class="badge-lang lang-cpp">C++20</span> <span class="badge-lang lang-cuda">CUDA 12/13</span> <span class="badge-lang lang-cpp">MLIR</span>
+            </div>
+            <p class="cat-desc">Ultra-low latency execution layer with custom CUDA kernels, memory-efficient KV cache, MSVC/Linux CTest validation, and LLVM/MLIR lowering passes.</p>
+          </div>
+
+          <div class="cat-card">
+            <div class="cat-header">
+              <span class="cat-title">security/ & infrastructure/</span>
+              <span class="badge-lang lang-ts">Kubernetes / Helm</span>
+            </div>
+            <p class="cat-desc">Production-grade security with OIDC discovery, JWKS signature verification, PII redaction, non-root K8s pods, and default-deny network policies.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Development, AI-Development, and Production Mode Workflows -->
+    <section id="workflows">
+      <div class="section-title-wrap">
+        <div class="section-num">3</div>
+        <div>
+          <h2 class="section-title">Development, AI-Dev & Production Workflows</h2>
+          <p class="section-desc">Three dedicated operational tiers configured via <code>APP_MODE</code> and Makefile targets.</p>
+        </div>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Mode 1: Development -->
+        <div class="mode-col" style="border-top: 4px solid var(--accent-cyan);">
+          <div class="mode-badge-top">
+            <span class="mode-tag mode-1-color">Development Mode</span>
+            <span class="cmd-pill">make dev</span>
+          </div>
+          <div class="mode-content">
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+              Lightweight local developer loop. Uses Ollama teacher model or mock backends without requiring high-end GPU or native compiler builds.
+            </p>
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                  <strong>Developer Boot</strong>
+                  <span>Next.js at :3001, Gateway at :8080, AI Orchestrator at :8081</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                  <strong>Inference Provider</strong>
+                  <span>Ollama daemon serving <code>qwen2.5:7b-instruct</code> or mock fallback</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                  <strong>Service Layer</strong>
+                  <span>Mock HR entities, in-memory policy rules, fast UI hot-reloading</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-text">
+                  <strong>Data Storage</strong>
+                  <span>Local PostgreSQL and Redis running inside Docker Compose</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: AI Development -->
+        <div class="mode-col" style="border-top: 4px solid var(--accent-amber);">
+          <div class="mode-badge-top">
+            <span class="mode-tag mode-2-color">AI Development Mode</span>
+            <span class="cmd-pill">make ai-dev</span>
+          </div>
+          <div class="mode-content">
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+              R&D and model refinement tier. Exercises real Qdrant vector retrieval, PyTorch CUDA checkpoints, and continual learning pipelines.
+            </p>
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                  <strong>Real RAG Ingestion</strong>
+                  <span>Qdrant vector collection + all-MiniLM-L6 embeddings & cross-reranker</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                  <strong>Custom SLM Forward Pass</strong>
+                  <span>PyTorch forward pass on CUDA (sm_75+) or Ollama fine-tuned adapter</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                  <strong>Continual Learning Loop</strong>
+                  <span>Synthetic data curation and auto-retraining on &gt;128 approved samples</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-text">
+                  <strong>Policy & Recruitment Eval</strong>
+                  <span>Automated benchmark suites evaluating citation accuracy & rule adherence</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 3: Production -->
+        <div class="mode-col" style="border-top: 4px solid var(--accent-emerald);">
+          <div class="mode-badge-top">
+            <span class="mode-tag mode-3-color">Production Mode</span>
+            <span class="cmd-pill">make prod</span>
+          </div>
+          <div class="mode-content">
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+              Zero-trust enterprise deployment. Full C++/CUDA native runtime, compiled MLIR passes, OIDC authentication, and Kubernetes cluster.
+            </p>
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                  <strong>Native C++ / CUDA Engine</strong>
+                  <span>Direct memory mapped model weights, dynamic KV-cache, zero-copy inference</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                  <strong>Rust Enterprise Gateway</strong>
+                  <span>OIDC discovery, JWKS signature verification, ABAC/RBAC, rate limiting</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                  <strong>Kubernetes (Kind / EKS)</strong>
+                  <span>Non-root containers, liveness/readiness probes, default-deny NetworkPolicies</span>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-text">
+                  <strong>Audited Event Mesh</strong>
+                  <span>Transactional PostgreSQL persistence, Kafka event bus, Prometheus metrics</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Matrix -->
+      <div class="matrix-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">Architecture Dimension</th>
+              <th style="width:26%; color:var(--accent-cyan);">Development Mode</th>
+              <th style="width:26%; color:var(--accent-amber);">AI Development Mode</th>
+              <th style="width:26%; color:var(--accent-emerald);">Production Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-key">Inference Core</td>
+              <td>Ollama (qwen2.5:7b-instruct) / Mock</td>
+              <td>PyTorch CUDA Checkpoint + Ollama</td>
+              <td>Native C++ Runtime + CUDA Kernels (sm_75)</td>
+            </tr>
+            <tr>
+              <td class="td-key">Knowledge & Retrieval</td>
+              <td>Mock Knowledge Provider</td>
+              <td>Qdrant Vector DB + Cross-Encoder</td>
+              <td>Cluster Qdrant + Multi-stage Reranker + Cache</td>
+            </tr>
+            <tr>
+              <td class="td-key">API Gateway & Auth</td>
+              <td>Node / Rust (Mock Auth, Dev Headers)</td>
+              <td>Rust Gateway (Local JWT)</td>
+              <td>Rust Gateway (OIDC / JWKS, Strict RBAC/ABAC)</td>
+            </tr>
+            <tr>
+              <td class="td-key">Database & Cache</td>
+              <td>Single Docker Postgres & Redis</td>
+              <td>Postgres, Redis & Vector Store</td>
+              <td>HA PostgreSQL Cluster + Redis Sentinels + Kafka</td>
+            </tr>
+            <tr>
+              <td class="td-key">Infrastructure Target</td>
+              <td>Local Host Processes / Compose</td>
+              <td>GPU Workstation / Local Compose</td>
+              <td>Kubernetes (hrslm namespace, Helm, NetworkPolicies)</td>
+            </tr>
+            <tr>
+              <td class="td-key">Compilation & Lowering</td>
+              <td>Not required (Emulated)</td>
+              <td>PyTorch JIT / CUDA nvcc validation</td>
+              <td>MLIR / LLVM Optimization & Code Generation</td>
+            </tr>
+            <tr>
+              <td class="td-key">Primary Objective</td>
+              <td>Rapid UI & Gateway Feature Iteration</td>
+              <td>Model Training, Evaluation & RAG Quality</td>
+              <td>High Throughput, Strict Security & Enterprise SLA</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>HR-SLM Enterprise Architecture &bull; Generated from Verified Repository Source &bull; Internal Documentation</p>
+    </footer>
+  </div>
+
+</body>
+</html>

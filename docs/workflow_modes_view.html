@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR-SLM Workflows: Development, AI-Development & Production</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0e1626;
+      --bg-card: rgba(15, 23, 42, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-purple: #c084fc;
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      padding: 2.2rem 2.8rem;
+      width: 1920px;
+      min-height: 1080px;
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(52, 211, 153, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Header */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      width: fit-content;
+    }
+
+    .badge-glow {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 50%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .meta-chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .meta-chip span {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Three Columns Workflow Cards */
+    .workflows-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .wf-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-top {
+      padding: 1.4rem 1.6rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mode-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .cmd-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* Colors */
+    .wf-dev { border-top: 4px solid var(--accent-cyan); }
+    .wf-dev .mode-title { color: var(--accent-cyan); }
+    .wf-dev .cmd-badge { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+
+    .wf-aidev { border-top: 4px solid var(--accent-amber); }
+    .wf-aidev .mode-title { color: var(--accent-amber); }
+    .wf-aidev .cmd-badge { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+
+    .wf-prod { border-top: 4px solid var(--accent-emerald); }
+    .wf-prod .mode-title { color: var(--accent-emerald); }
+    .wf-prod .cmd-badge { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    .card-body {
+      padding: 1.5rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Flow diagram stages */
+    .flow-pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .flow-node {
+      background: rgba(10, 16, 28, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      position: relative;
+    }
+
+    .node-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #e2e8f0;
+    }
+
+    .wf-dev .node-num { background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); }
+    .wf-aidev .node-num { background: rgba(251, 191, 36, 0.2); color: var(--accent-amber); }
+    .wf-prod .node-num { background: rgba(52, 211, 153, 0.2); color: var(--accent-emerald); }
+
+    .node-info {
+      flex: 1;
+    }
+
+    .node-title {
+      font-size: 0.825rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .node-sub {
+      font-size: 0.725rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Tech pills list */
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .tpill {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+
+    /* Comparison Table Section */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .table-header-title {
+      padding: 1.1rem 1.6rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: rgba(14, 22, 38, 0.95);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.825rem;
+    }
+
+    th {
+      padding: 0.9rem 1.6rem;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(10, 16, 28, 0.6);
+    }
+
+    td {
+      padding: 0.85rem 1.6rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-label {
+      color: #f1f5f9;
+      font-weight: 600;
+      width: 18%;
+    }
+
+    .val-dev { color: #bae6fd; width: 27%; }
+    .val-aidev { color: #fde68a; width: 27%; }
+    .val-prod { color: #a7f3d0; width: 28%; }
+
+    /* Footer */
+    .footer-bar {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="title-group">
+      <div class="pill-badge">
+        <span class="badge-glow"></span>
+        Operational Architecture View
+      </div>
+      <h1>HR-SLM Mode Workflows & Execution Pipelines</h1>
+      <p class="subtitle">Complete technical workflow comparison across Development, AI Development, and Production tiers.</p>
+    </div>
+    <div class="meta-tags">
+      <div class="meta-chip">App Mode: <span>APP_MODE via .env</span></div>
+      <div class="meta-chip">Toolchain: <span>Docker • PyTorch • CUDA • K8s</span></div>
+    </div>
+  </div>
+
+  <!-- Three Columns Workflow Cards -->
+  <div class="workflows-grid">
+
+    <!-- 1. Development Mode -->
+    <div class="wf-card wf-dev">
+      <div class="card-top">
+        <div class="mode-title">
+          <span>●</span> 1. Development Mode
+        </div>
+        <div class="cmd-badge">make dev</div>
+      </div>
+      <div class="card-body">
+        <p class="mode-desc">
+          Lightweight developer loop designed for rapid UI prototyping, API gateway route building, and synthetic business logic testing without requiring dedicated GPUs.
+        </p>
+
+        <div class="flow-pipeline">
+          <div class="flow-node">
+            <div class="node-num">1</div>
+            <div class="node-info">
+              <div class="node-title">Next.js UI & Web Ingress</div>
+              <div class="node-sub">http://localhost:3001 (Hot-Reload)</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">2</div>
+            <div class="node-info">
+              <div class="node-title">Node / Rust API Gateway</div>
+              <div class="node-sub">http://localhost:8080 (Mock auth headers)</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">3</div>
+            <div class="node-info">
+              <div class="node-title">AI Orchestration Service</div>
+              <div class="node-sub">http://localhost:8081 (Prompt templates)</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">4</div>
+            <div class="node-info">
+              <div class="node-title">Ollama Teacher Model Provider</div>
+              <div class="node-sub">qwen2.5:7b-instruct / Mock Fallback</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">5</div>
+            <div class="node-info">
+              <div class="node-title">Docker Compose Persistence</div>
+              <div class="node-sub">Single-instance PostgreSQL 16 & Redis 7</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-row">
+          <span class="tpill">Zero-GPU</span>
+          <span class="tpill">Ollama 11434</span>
+          <span class="tpill">Fast UI Iteration</span>
+          <span class="tpill">Mock HR Entities</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. AI Development Mode -->
+    <div class="wf-card wf-aidev">
+      <div class="card-top">
+        <div class="mode-title">
+          <span>●</span> 2. AI Development Mode
+        </div>
+        <div class="cmd-badge">make ai-dev</div>
+      </div>
+      <div class="card-body">
+        <p class="mode-desc">
+          AI research and evaluation tier activating real vector indexing, PyTorch CUDA SLM forward passes, and continual learning loops on validated datasets.
+        </p>
+
+        <div class="flow-pipeline">
+          <div class="flow-node">
+            <div class="node-num">1</div>
+            <div class="node-info">
+              <div class="node-title">RAG Ingestion & Chunking</div>
+              <div class="node-sub">PDF/DOCX HR handbooks & labor rules</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">2</div>
+            <div class="node-info">
+              <div class="node-title">Qdrant Vector DB & Reranking</div>
+              <div class="node-sub">all-MiniLM-L6-v2 + Cross-Encoder</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">3</div>
+            <div class="node-info">
+              <div class="node-title">PyTorch SLM Forward Pass</div>
+              <div class="node-sub">CUDA sm_75+ acceleration / LoRA adapter</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">4</div>
+            <div class="node-info">
+              <div class="node-title">Continual Learning Pipeline</div>
+              <div class="node-sub">Auto-retrain on &ge;128 approved samples</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">5</div>
+            <div class="node-info">
+              <div class="node-title">Automated Benchmark Eval</div>
+              <div class="node-sub">Perplexity, grounding & citation metrics</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-row">
+          <span class="tpill">CUDA 12/13</span>
+          <span class="tpill">Qdrant 6333</span>
+          <span class="tpill">PyTorch Checkpoints</span>
+          <span class="tpill">Continual Retrain</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Production Mode -->
+    <div class="wf-card wf-prod">
+      <div class="card-top">
+        <div class="mode-title">
+          <span>●</span> 3. Production Mode
+        </div>
+        <div class="cmd-badge">make prod</div>
+      </div>
+      <div class="card-body">
+        <p class="mode-desc">
+          Zero-trust enterprise deployment utilizing native C++ inference, custom CUDA kernels with compiled MLIR passes, OIDC security, and Kubernetes orchestration.
+        </p>
+
+        <div class="flow-pipeline">
+          <div class="flow-node">
+            <div class="node-num">1</div>
+            <div class="node-info">
+              <div class="node-title">Enterprise Ingress & TLS</div>
+              <div class="node-sub">HTTPS/WSS encrypted gateway routing</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">2</div>
+            <div class="node-info">
+              <div class="node-title">Rust Gateway (Zero-Trust)</div>
+              <div class="node-sub">OIDC discovery, JWKS verify & RBAC/ABAC</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">3</div>
+            <div class="node-info">
+              <div class="node-title">Native C++20 / CUDA Runtime</div>
+              <div class="node-sub">Paged KV-cache, continuous batch, MLIR passes</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">4</div>
+            <div class="node-info">
+              <div class="node-title">WASM Sandboxed Tools</div>
+              <div class="node-sub">Isolated transactional leave/payroll execution</div>
+            </div>
+          </div>
+
+          <div class="flow-node">
+            <div class="node-num">5</div>
+            <div class="node-info">
+              <div class="node-title">Kubernetes Cluster & Event Mesh</div>
+              <div class="node-sub">HA Postgres, Redis Sentinels & Kafka Audit</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-row">
+          <span class="tpill">C++20 Engine</span>
+          <span class="tpill">MLIR / LLVM</span>
+          <span class="tpill">OIDC / JWKS</span>
+          <span class="tpill">Kubernetes Pods</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Comparison Matrix Table -->
+  <div class="table-container">
+    <div class="table-header-title">
+      <span>Architectural Dimension Comparison Across Operating Modes</span>
+      <span style="font-family:var(--font-mono); font-size:0.75rem; color:#64748b; font-weight:500;">Environment Variable: APP_MODE=[development | ai-development | production]</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%;">Dimension</th>
+          <th style="width:27%; color:var(--accent-cyan);">Development Mode</th>
+          <th style="width:27%; color:var(--accent-amber);">AI Development Mode</th>
+          <th style="width:28%; color:var(--accent-emerald);">Production Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-label">Inference Engine</td>
+          <td class="val-dev">Ollama (qwen2.5:7b-instruct) / Mock Fallback</td>
+          <td class="val-aidev">PyTorch SLM Checkpoint + CUDA (sm_75)</td>
+          <td class="val-prod">Native C++20 Runtime + Custom CUDA Kernels</td>
+        </tr>
+        <tr>
+          <td class="td-label">RAG & Knowledge</td>
+          <td class="val-dev">Mock Knowledge Providers & static fixtures</td>
+          <td class="val-aidev">Qdrant Vector DB + Cross-Encoder Reranker</td>
+          <td class="val-prod">Clustered Qdrant + Multi-stage Reranking + Cache</td>
+        </tr>
+        <tr>
+          <td class="td-label">Compiler Passes</td>
+          <td class="val-dev">None (Interpreted / Node / Python)</td>
+          <td class="val-aidev">PyTorch JIT / CUDA nvcc smoke validation</td>
+          <td class="val-prod">MLIR 22 (hr-ir) Lowering Passes & LLVM Codegen</td>
+        </tr>
+        <tr>
+          <td class="td-label">Security & Auth</td>
+          <td class="val-dev">Mock user sessions, development headers</td>
+          <td class="val-aidev">Local JWT token signing & verification</td>
+          <td class="val-prod">OIDC Discovery, JWKS Cryptographic Signatures, ABAC</td>
+        </tr>
+        <tr>
+          <td class="td-label">Tool Execution</td>
+          <td class="val-dev">Simulated in-memory callback functions</td>
+          <td class="val-aidev">Python local function execution with validation</td>
+          <td class="val-prod">WebAssembly (WASM) Sandboxed Strict Isolation</td>
+        </tr>
+        <tr>
+          <td class="td-label">Infrastructure</td>
+          <td class="val-dev">Local Docker Compose (postgres, redis, ollama)</td>
+          <td class="val-aidev">GPU Workstation (Docker + local CUDA host)</td>
+          <td class="val-prod">Kubernetes (Kind / EKS / GKE) with NetworkPolicies</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-bar">
+    <div>HR-SLM Enterprise Architecture &bull; Monorepo Mode Workflow Blueprint</div>
+    <div>Generated from Codebase Source: Makefile &bull; .env.example &bull; docs/development.md</div>
+  </div>
+
+</body>
+</html>
