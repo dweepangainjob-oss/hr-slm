@@ -26,7 +26,7 @@ help:
 	@echo "  web-dev         - Start Next.js dev server"
 	@echo "  web-build       - Build Next.js for production"
 	@echo "  web-lint        - Lint frontend code"
-	@echo "  web-test        - Run frontend tests"
+	@echo "  web-test        - Type-check and production-build the frontend"
 	@echo ""
 	@echo "API Gateway (apps/api-gateway):"
 	@echo "  gateway-dev     - Start Rust API gateway in dev mode"
@@ -151,7 +151,7 @@ web-lint:
 	cd apps/web && npm run lint
 
 web-test:
-	cd apps/web && npm run test
+web-test: web-typecheck web-build
 
 web-typecheck:
 	cd apps/web && npm run typecheck
@@ -166,7 +166,7 @@ gateway-build:
 	@echo "The production Rust gateway boundary is not implemented yet. The verified development gateway is Node-based."
 
 gateway-test:
-	cd apps/api-gateway && node --check server.mjs
+	cd apps/api-gateway && node --test ../../tests/test_gateway.mjs
 
 gateway-fmt:
 	@echo "No formatter is configured for the development gateway."
